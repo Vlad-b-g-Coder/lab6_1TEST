@@ -10,16 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: 1. Install dependencies
-        run: mvn -B dependency:go-offline
-
-      - name: 2. Build
-        run: mvn -B -DskipTests package
-
-      - name: 3. Test
-        run: mvn -B test
+      - run: mvn -B dependency:go-offline
+      - run: mvn -B -DskipTests package
+      - run: mvn -B test
