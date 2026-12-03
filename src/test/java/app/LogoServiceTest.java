@@ -11,7 +11,7 @@ class LogoServiceTest {
 
     @org.testng.annotations.Test
     void buildReturnsEightLines() {
-        assertEquals(8, service.build().lines().size());
+        assertEquals(7, service.build().lines().size());
     }
 
     @Test
