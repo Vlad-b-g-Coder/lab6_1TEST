@@ -14,5 +14,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - run: mvn -B dependency:go-offline
-      - run: mvn -B -DskipTests package
+      - name: в
+        run: mvn -B -DskipTests package
       - run: mvn -B test
