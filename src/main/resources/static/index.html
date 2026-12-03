@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логотип</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899bb, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(3, 5, 6);
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 9);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.5 });
+const T = 6;
+const DEPTH = 8;
+const logo = new THREE.Group();
+const P = ([x, y]) => new THREE.Vector2(x - 208, 241 - y);
+
+function line(points, z = 0, closed = false) {
+  const p = points.map(P);
+  for (let i = 0; i < (closed ? p.length : p.length - 1); i++) {
+    const a = p[i], b = p[(i + 1) % p.length];
+    const m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b) + T, T, DEPTH), mat);
+    m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, z);
+    m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
+    logo.add(m);
+  }
+}
+
+function ring(x, y, z) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(13, T / 2, 8, 32), mat);
+  m.position.set(...P([x, y]), z);
+  logo.add(m);
+}
+
+const data = await (await fetch('/api/logo')).json();
+data.lines.forEach(l => line(l.points, l.z, l.closed));
+data.rings.forEach(r => ring(r.x, r.y, r.z));
+
+logo.scale.setScalar(0.0125);
+scene.add(logo);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  logo.rotation.y -= 0.01;
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
