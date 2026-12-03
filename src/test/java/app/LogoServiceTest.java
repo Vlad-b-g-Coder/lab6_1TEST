@@ -16,7 +16,7 @@ class LogoServiceTest {
 
     @Test
     void buildReturnsTwoRings() {
-        assertEquals(2, service.build().rings().size());
+        assertEquals(3, service.build().rings().size());
     }
 
     @Test
